@@ -1,0 +1,55 @@
+SECURE ENTERPRISE NETWORK LAB
+05 - IP ADDRESSING PLAN
+Status: Design complete; implementation pending
+
+1. VLAN ADDRESSING
+VLAN  Name         Network          Subnet mask      Default gateway
+10    ADMIN        192.168.10.0/24   255.255.255.0    192.168.10.1
+20    IT           192.168.20.0/24   255.255.255.0    192.168.20.1
+30    FINANCE      192.168.30.0/24   255.255.255.0    192.168.30.1
+40    SERVERS      192.168.40.0/24   255.255.255.0    192.168.40.1
+99    MANAGEMENT   192.168.99.0/24   255.255.255.0    192.168.99.1
+
+All VLAN gateways are SVIs on SW-CORE.
+
+2. ROUTED LINKS AND EXTERNAL NETWORK
+Device       Interface  IPv4 address/prefix
+SW-CORE      Gi0/1      10.0.0.1/30
+R-EDGE       Gi0/1      10.0.0.2/30
+R-EDGE       Gi0/0      203.0.113.1/30
+R-ISP        Gi0/0      203.0.113.2/30
+R-ISP        Gi0/1      198.51.100.1/24
+SRV-PUBLIC   Fa0        198.51.100.10/24
+
+Transit networks: 10.0.0.0/30 and 203.0.113.0/30.
+/30 mask: 255.255.255.252.
+External server network: 198.51.100.0/24.
+203.0.113.0/24 and 198.51.100.0/24 are documentation ranges used only for simulation.
+
+3. MANAGEMENT ADDRESSES (STATIC)
+Device         Interface  IPv4 address/prefix  Default gateway
+SW-CORE        VLAN 99    192.168.99.1/24       N/A (Layer 3 routing)
+SW-ACCESS-01   VLAN 99    192.168.99.2/24       192.168.99.1
+SW-ACCESS-02   VLAN 99    192.168.99.3/24       192.168.99.1
+
+4. SERVER ADDRESSES (STATIC)
+Device        Interface  IPv4 address/prefix  Default gateway  Services
+SRV-INTERNAL  Fa0        192.168.40.10/24      192.168.40.1      DNS, HTTP
+SRV-PUBLIC    Fa0        198.51.100.10/24      198.51.100.1      HTTP
+
+5. DHCP ADDRESS ALLOCATION
+VLAN  Address range                     Gateway        DNS server
+10    192.168.10.100 - 192.168.10.199    192.168.10.1   192.168.40.10
+20    192.168.20.100 - 192.168.20.199    192.168.20.1   192.168.40.10
+30    192.168.30.100 - 192.168.30.199    192.168.30.1   192.168.40.10
+
+Subnet mask for all DHCP clients: 255.255.255.0.
+DHCP host: SW-CORE (subject to Packet Tracer compatibility).
+Exclude usable addresses outside the specified pools from DHCP allocation.
+PC-ADMIN-01/02: VLAN 10; PC-IT-01/02: VLAN 20; PC-FIN-01/02: VLAN 30.
+No DHCP pools for VLANs 40 and 99.
+
+6. VALIDATION NOTES
+The five VLAN networks and three routed/external networks do not overlap.
+All assigned addresses are usable host addresses in their respective subnets.
+Interface availability and DHCP functionality must be verified during implementation.
